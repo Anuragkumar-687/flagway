@@ -5,3 +5,4 @@ node_modules/
 flagsmith.json
 NOTES-internal.md
 .DS_Store
+.claude/

@@ -118,7 +118,7 @@ The skill itself is ~2.0k tokens; the API reference (~0.7k) loads only for steps
 
 ## Found and fixed upstream
 
-Building this turned up two bugs in the Flagsmith CLI that stop you from setting up an experiment with the CLI alone: `feature create --variants` drops each variant's `key` (and exposures are attributed by key), and `feature variant update --key` fails with a 500. Fixed in <!-- CLI_PR -->, closing [Flagsmith/flagsmith-cli#126](https://github.com/Flagsmith/flagsmith-cli/issues/126) and [#125](https://github.com/Flagsmith/flagsmith-cli/issues/125). Until it's released, `./flagway up` and the skill use the `variant add --key` workaround.
+Building this turned up two bugs in the Flagsmith CLI that stop you from setting up an experiment with the CLI alone: `feature create --variants` drops each variant's `key` (and exposures are attributed by key), and `feature variant update --key` fails with a 500. Fixed in [Flagsmith/flagsmith-cli#127](https://github.com/Flagsmith/flagsmith-cli/pull/127), closing [Flagsmith/flagsmith-cli#126](https://github.com/Flagsmith/flagsmith-cli/issues/126) and [#125](https://github.com/Flagsmith/flagsmith-cli/issues/125). Until it's released, `./flagway up` and the skill use the `variant add --key` workaround.
 
 ## Repository layout
 
