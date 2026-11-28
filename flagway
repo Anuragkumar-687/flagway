@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Flagway: one command from nothing to a running, flag-controlled migration.
+#
+#   ./flagway up        self-hosted Flagsmith + app DB, headless setup, migrate
+#                       (expand only), create the flag, start the orders API
+#   ./flagway traffic   send simulated customers through the API
+#   ./flagway pilot …   status | decide | approve <ramp|graduate|contract>
+#   ./flagway down      stop everything (add -v to delete the data)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+need() { command -v "$1" >/dev/null || { echo "flagway: needs $1 ($2)" >&2; exit 1; }; }
+loadenv() { set -a; source .flagway/env; set +a; }
+
+up() {
+  need docker "https://docs.docker.com/get-docker/"
+  need node "Node 20+"
+  need flagsmith "brew install Flagsmith/tap/flagsmith, or npm i -g @flagsmith/cli"
+  echo "▸ starting Flagsmith (self-hosted, Experimentation on) and the orders database"
+  docker compose up -d --wait
+  node stack/bootstrap.mjs
+  loadenv
+  echo "▸ installing the orders API"
+  (cd app && npm install --silent --no-fund --no-audit)
+  echo "▸ migrating: expand only (001, 002). Contract migrations never run here."
+  (cd app && node src/migrate.js 002)
+  if ! flagsmith feature get customer_stats_read --jq .id --no-input >/dev/null 2>&1; then
+    echo "▸ creating flag customer_stats_read (control: legacy, variant: stats_table)"
+    flagsmith feature create customer_stats_read --value legacy --enabled --no-input \
+      --description "Dashboard read path: legacy JOIN or the customer_stats read model (migration 002)" >/dev/null
+    flagsmith feature variant add customer_stats_read --value stats_table --key stats_table --weight 0 --yes --no-input >/dev/null
+  fi
+  app
+  cat <<EOF
+
+Ready.
+  Flagsmith dashboard   http://localhost:8000   (login: .env)
+  Orders API            http://localhost:3000/customers/42/dashboard
+  Next                  ask your coding agent to "ship migration 002 safely"
+                        (skills/flagsmith-safe-migration), or follow README.md
+EOF
+}
+
+app() {
+  loadenv
+  pkill -f "node src/server.js" 2>/dev/null || true
+  (cd app && nohup node src/server.js > ../.flagway/app.log 2>&1 &)
+  for _ in $(seq 30); do curl -fs localhost:3000/health >/dev/null && return; sleep 0.5; done
+  echo "flagway: the orders API did not start; see .flagway/app.log" >&2; exit 1
+}
+
+case "${1:-}" in
+  up) up ;;
+  app) app ;;
+  traffic) shift; node traffic/simulate.mjs "$@" ;;
+  pilot) shift; loadenv; node agent/pilot.mjs "$@" ;;
+  down) shift; pkill -f "node src/server.js" 2>/dev/null || true; docker compose down "$@" ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

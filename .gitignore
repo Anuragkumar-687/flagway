@@ -1,0 +1,7 @@
+.env
+.flagway/
+node_modules/
+*.log
+flagsmith.json
+NOTES-internal.md
+.DS_Store

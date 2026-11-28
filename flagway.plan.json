@@ -1,0 +1,16 @@
+{
+  "migration": "002_expand_customer_stats",
+  "flag": "customer_stats_read",
+  "control_value": "legacy",
+  "variant_key": "stats_table",
+  "guardrail_name": "Read mismatch",
+  "guardrail_tolerance": 0.001,
+  "contract_sql": "db/contract/drop_legacy_read.sql",
+  "contract_summary": "Drops order_items_dashboard_idx, the covering index only the legacy dashboard query uses (every order line written pays for it).",
+  "primary_event": "dashboard_read_ms",
+  "primary_metric_name": "Dashboard read time (ms)",
+  "guardrail_event": "read_mismatch",
+  "hypothesis": "With refunds handled (003), serving the customer dashboard from customer_stats cuts dashboard read time by at least 30% versus the legacy JOIN, with no increase in read mismatches.",
+  "experiment_name": "Migration 002+003: customer_stats read model",
+  "start_rollout": 10
+}
