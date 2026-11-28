@@ -2,6 +2,8 @@
 
 **Ship database migrations behind a Flagsmith flag, prove them with an experiment, and drop the old schema only when the numbers say so.**
 
+▶ **[Watch the 3-minute demo](https://youtu.be/aU0WcjP6V3w)**
+
 A schema change is the deploy teams fear most. The new table can be faster and *still wrong*, and you only find out after the old one is gone. Flagway turns a migration into something you can ramp, measure and roll back like any other feature:
 
 ```
