@@ -1,0 +1,7 @@
+- 2026-11-28T15:06:44.342Z ROLLBACK (automatic): rollout 50% -> 0%. Guardrail "Read mismatch" breached: 38.8% of 508 new-path identities vs 0.0% on legacy. Every request is back on the legacy read path. Follow-up: find why the read model drifts, fix it in a new migration, then `pilot approve ramp`.
+- 2026-11-28T15:07:07.000Z CLOSED experiment 1 as control (legacy) after the rollback; migration 003_fix_refunds applied, 0 drifted customer_stats rows.
+- 2026-11-28T15:08:05.641Z RAMP approved by scripted demo run: rollout 10% -> 25%.
+- 2026-11-28T15:13:43.468Z RAMP approved by scripted demo run: rollout 25% -> 50%.
+- 2026-11-28T15:19:18.817Z RAMP approved by scripted demo run: rollout 50% -> 100%.
+- 2026-11-28T16:33:49.931Z GRADUATE approved by anuragkumar: experiment 2 completed, "stats_table" is the default. Lift -39.8%.
+- 2026-11-28T16:36:24.908Z CONTRACT approved by anuragkumar: applied db/contract/drop_legacy_read.sql. Next: delete the legacy code path, then archive customer_stats_read.

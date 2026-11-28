@@ -219,7 +219,8 @@ async function start() {
 }
 
 async function approve(step) {
-  const s = status();
+  // The contract runs after graduation, when no experiment is active any more.
+  const s = step === 'contract' ? null : status();
   if (step === 'ramp') {
     const to = nextRamp(s.rollout);
     if (s.guardBreached && s.rollout > 0) throw new Error('guardrail breached: refusing to ramp');

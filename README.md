@@ -44,7 +44,16 @@ The guardrail result exists only in the results API, and that's what the pilot r
 
 **Experiment 2: the fix.** [`003_fix_refunds.sql`](db/003_fix_refunds.sql) handles refunds and repairs drifted rows (parity check: 0 rows differ). A new experiment started at 10% and the pilot ramped it one approved step at a time:
 
-<!-- EXP2_TABLE -->
+| Rollout | New-path customers | Read time vs legacy | Read mismatches | Decision |
+|---|---|---|---|---|
+| 10% | 112 | −33.5% (95% CI −44.7% to −22.3%) | 0 | ramp, approved |
+| 25% | 256 | −43.6% (−51.2% to −35.9%) | 0 | ramp, approved |
+| 50% | 514 | −43.7% (−48.2% to −39.3%) | 0 | ramp, approved |
+| 100% | 977 | **−39.8%** (−44.3% to −35.2%) | **0** | graduate, approved by a person at a terminal |
+
+Then `pilot approve contract` checked with `flagsmith eval` that real customers get `stats_table` and, after a typed approval, dropped `order_items_dashboard_idx`, the index only the legacy query needed. (In this run the ramp approvals were scripted, and the trail says so; graduate and contract were typed by a person.)
+
+![Flagsmith's page for experiment 2 after graduation: stats_table won with a -39.8% lift and now serves everyone.](docs/img/exp2-graduated.jpg)
 
 The full decision trail of the run is in [`docs/decisions.md`](docs/decisions.md).
 
@@ -75,7 +84,7 @@ git clone https://github.com/Anuragkumar-687/flagway && cd flagway
 With a coding agent instead, install the skill and ask it to ship the migration:
 
 ```bash
-cp -r skills/flagsmith-safe-migration ~/.claude/skills/   # or your agent's skills folder
+cp -r skills/flagsmith-safe-migration <your agent's skills folder>/
 # then: "Ship migration 002 safely with Flagsmith"
 ```
 
@@ -114,7 +123,9 @@ The approval reads from a terminal, so an agent running the pilot can't approve 
 | Experiment results (one monitoring round) | 93 | 231 |
 | What the flag serves (`eval --jq .value`) | 2 | n/a |
 
-The skill itself is ~2.0k tokens; the API reference (~0.7k) loads only for steps 5–6. (Tokens ≈ characters ÷ 4.) <!-- AGENT_RUN -->
+The skill itself is ~2.0k tokens; the API reference (~0.7k) loads only for steps 5–6. (Tokens ≈ characters ÷ 4.)
+
+**Demo run:** a coding agent ran step 6 of the skill against the live experiment in 12 turns: 3,207 output tokens and 44,280 uncached input tokens (most of that is the agent's own system prompt; 514,537 more were cache reads). It computed the guardrail itself and stopped at "graduate: needs your approval".
 
 ## Found and fixed upstream
 
